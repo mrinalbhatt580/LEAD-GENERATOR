@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lead Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1d2671, #c33764);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+
+    .app-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #1d2671;
+    }
+
+    .app-subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: #1d2671;
+      box-shadow: 0 0 0 3px rgba(29, 38, 113, 0.15);
+    }
+
+    .generate-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #1d2671, #c33764);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(195, 55, 100, 0.4);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="app-title">Lead Generator</div>
+    <div class="app-subtitle">Generate business leads instantly</div>
+
+    <div class="form-group">
+      <label for="profession">Profession</label>
+      <input
+        type="text"
+        id="profession"
+        placeholder="e.g. Doctors, Lawyers, Realtors"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="city">City</label>
+      <input
+        type="text"
+        id="city"
+        placeholder="e.g. Dehradun, Delhi, Mumbai"
+      />
+    </div>
+
+    <button class="generate-btn">
+      GENERATE LEAD
+    </button>
+
+    <div class="footer-note">
+      © 2026 Lead Generator
+    </div>
+  </div>
+
+
+ <script>
+  document.querySelector(".generate-btn").addEventListener("click", async () => {
+    const profession = document.getElementById("profession").value.trim();
+    const city = document.getElementById("city").value.trim();
+
+    if (!profession || !city) {
+      alert("Please enter both profession and city");
+      return;
+    }
+
+    const response = await fetch("/generate-leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profession, city })
+    });
+
+    if (!response.ok) {
+      alert("Error generating leads");
+      return;
+    }
+
+    // Trigger file download
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "leads.xlsx";
+    document.body.appendChild(a);
+    a.click();
+
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  });
+</script>
+
+
+
+
+</body>
+</html>
